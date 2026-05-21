@@ -131,7 +131,7 @@ def get_today_food_entries(user_id, date):
     cursor = connection.cursor()
 
     cursor.execute("""
-        SELECT food_name, calories, proteins, fats, carbs
+        SELECT id, food_name, calories, proteins, fats, carbs
         FROM food_entries
         WHERE user_id = ? AND date = ?
     """, (
@@ -143,3 +143,19 @@ def get_today_food_entries(user_id, date):
     connection.close()
 
     return entries
+
+
+def delete_food_entry(entry_id, user_id):
+    connection = sqlite3.connect("fitness_bot.db")
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        DELETE FROM food_entries
+        WHERE id = ? AND user_id = ?
+    """, (
+        entry_id,
+        user_id
+    ))
+
+    connection.commit()
+    connection.close()

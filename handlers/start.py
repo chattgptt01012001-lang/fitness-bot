@@ -1,4 +1,6 @@
-from aiogram import Router
+from aiogram.filters import StateFilter
+
+from aiogram import Router, F
 from aiogram.filters import CommandStart
 from aiogram.types import (
     Message,
@@ -10,7 +12,8 @@ from keyboards.menu import (
     main_menu,
     goal_keyboard,
     gender_keyboard,
-    profile_menu
+    profile_menu,
+    cancel_keyboard
 )
 
 from states.user_form import UserForm
@@ -19,7 +22,8 @@ from database import (
     save_user,
     get_user,
     add_food_entry,
-    get_today_food_entries
+    get_today_food_entries,
+    delete_food_entry
 )
 
 from datetime import date
@@ -38,39 +42,70 @@ def get_number(text):
     except:
         return None
 
-# START
-@router.message(CommandStart())
-async def start(message: Message, state: FSMContext):
+
+router = Router()
+
+
+@router.message(
+    StateFilter("*"),
+    lambda message: "Главное меню" in message.text
+)
+async def back_to_main_menu(message: Message, state: FSMContext):
 
     await state.clear()
 
-    name = message.from_user.first_name
-
-    photo = FSInputFile("welcome.png")
-
-    text = (
-        f"Привет, {name}! 👋\n\n"
-
-        f"Я помогу тебе:\n"
-        f"• рассчитать КБЖУ\n"
-        f"• подобрать питание\n"
-        f"• получить меню под твою цель\n\n"
-
-        f"Выбери нужный пункт меню 👇"
-    )
-
-    await message.answer_photo(
-        photo=photo,
-        caption=text,
+    await message.answer(
+        "🏠 Главное меню",
         reply_markup=main_menu
     )
+
+
+# START
+from aiogram.filters import CommandStart
+
+@router.message(CommandStart())
+async def cmd_start(message: Message, state: FSMContext):
+
+    await state.clear()
+
+    text = """
+    👋 Добро пожаловать в Fitness AI
+
+    Твой AI-помощник для питания, формы и прогресса.
+
+    Что умеет бот:
+
+    🥗 Считает КБЖУ и калории
+    Просто отправь блюдо или описание еды.
+
+    🤖 Генерирует меню под твою цель
+    Похудение, набор массы или поддержание.
+
+    📊 Ведёт дневник питания
+    Следит за калориями и прогрессом.
+
+    💪 Помогает достигать цели
+    Учитывает твои параметры и образ жизни.
+
+    🧠 AI-коуч
+    Даёт рекомендации по питанию и форме.
+
+    ⚡ Всё быстро, удобно и в одном месте.
+
+    Нажми кнопку ниже, чтобы начать 👇
+    """
+
+    await message.answer(
+        text,
+        reply_markup=main_menu
+    )
+
 
 @router.message(lambda message: "Рассчитать КБЖУ" in message.text)
 async def kbju_start(message: Message, state: FSMContext):
 
     await message.answer(
         "Сначала выбери цель:",
-        reply_markup=goal_keyboard
     )
 
     await state.set_state(UserForm.goal)
@@ -89,7 +124,6 @@ async def get_goal(message: Message, state: FSMContext):
 
     await message.answer(
         "Теперь выбери пол:",
-        reply_markup=gender_keyboard
     )
 
     await state.set_state(UserForm.gender)
@@ -108,7 +142,6 @@ async def get_gender(message: Message, state: FSMContext):
 
     await message.answer(
     "Сколько тебе лет?",
-    reply_markup=ReplyKeyboardRemove()
     )
 
     await state.set_state(UserForm.age)
@@ -126,7 +159,9 @@ async def get_age(message: Message, state: FSMContext):
 
     await state.update_data(age=age)
 
-    await message.answer("Укажи рост в сантиметрах, например: 175")
+    await message.answer(
+        "Укажи рост в сантиметрах, например: 175",
+    )   
 
     await state.set_state(UserForm.height)
 
@@ -144,7 +179,7 @@ async def get_height(message: Message, state: FSMContext):
     await state.update_data(height=height)
 
     await message.answer(
-        "Укажи текущий вес в килограммах, например: 110"
+        "Укажи текущий вес в килограммах, например: 110",
     )
 
     await state.set_state(UserForm.weight)
@@ -162,7 +197,7 @@ async def get_weight(message: Message, state: FSMContext):
     await state.update_data(weight=weight)
 
     await message.answer(
-        "Укажи желаемый вес в килограммах, например: 80"
+        "Укажи желаемый вес в килограммах, например: 80",
     )
 
     await state.set_state(UserForm.target_weight)
@@ -180,7 +215,7 @@ async def get_target_weight(message: Message, state: FSMContext):
     await state.update_data(target_weight=target_weight)
 
     await message.answer(
-        "За сколько месяцев хочешь достичь цели? Например: 3"
+        "За сколько месяцев хочешь достичь цели? Например: 3",
     )
 
     await state.set_state(UserForm.target_months)
@@ -203,7 +238,7 @@ async def get_target_months(message: Message, state: FSMContext):
     await state.update_data(target_months=target_months)
 
     await message.answer(
-        "Сколько тренировок в неделю? Например: 3"
+        "Сколько тренировок в неделю? Например: 3",
     )
 
     await state.set_state(UserForm.workouts)
@@ -224,7 +259,7 @@ async def get_workouts(message: Message, state: FSMContext):
     await state.update_data(workouts=workouts)
 
     await message.answer(
-        "Сколько шагов в день в среднем? Например: 8000"
+        "Сколько шагов в день в среднем? Например: 8000",
     )
 
     await state.set_state(UserForm.steps)
@@ -619,10 +654,10 @@ async def daily_food_diary(message: Message):
         )
         return
 
-    total_calories = sum(entry[1] for entry in entries)
-    total_proteins = sum(entry[2] for entry in entries)
-    total_fats = sum(entry[3] for entry in entries)
-    total_carbs = sum(entry[4] for entry in entries)
+    total_calories = sum(entry[2] for entry in entries)
+    total_proteins = sum(entry[3] for entry in entries)
+    total_fats = sum(entry[4] for entry in entries)
+    total_carbs = sum(entry[5] for entry in entries)
 
     calories_goal = user[11]
     proteins_goal = user[12]
@@ -633,11 +668,12 @@ async def daily_food_diary(message: Message):
 
     for entry in entries:
         text += (
-            f"🍽 {entry[0]}\n"
-            f"🔥 {entry[1]} ккал | "
-            f"🥩 {entry[2]} Б | "
-            f"🥑 {entry[3]} Ж | "
-            f"🍞 {entry[4]} У\n\n"
+            f"ID: {entry[0]}\n"
+            f"🍽 {entry[1]}\n"
+            f"🔥 {entry[2]} ккал | "
+            f"🥩 {entry[3]} Б | "
+            f"🥑 {entry[4]} Ж | "
+            f"🍞 {entry[5]} У\n\n"
         )
 
     text += (
@@ -652,10 +688,50 @@ async def daily_food_diary(message: Message):
         f"🔥 {calories_goal - total_calories} ккал\n"
         f"🥩 {proteins_goal - total_proteins} г белка\n"
         f"🥑 {fats_goal - total_fats} г жиров\n"
-        f"🍞 {carbs_goal - total_carbs} г углеводов"
+        f"🍞 {carbs_goal - total_carbs} г углеводов\n\n"
+
+        f"🗑 Чтобы удалить блюдо:\n"
+        f"Напиши: Удалить ID\n\n"
+        f"Пример: Удалить 3"
     )
 
     await message.answer(
         text,
         reply_markup=profile_menu
+    )
+
+
+# УДАЛЕНИЕ  БЛЮДА ИЗ ДНЕВНИКА
+@router.message(lambda message: message.text.startswith("Удалить "))
+async def delete_food(message: Message):
+
+    try:
+        entry_id = int(message.text.replace("Удалить ", ""))
+    except:
+        await message.answer(
+            "Напиши так:\n\n"
+            "Удалить 3"
+        )
+        return
+
+    delete_food_entry(
+        entry_id,
+        message.from_user.id
+    )
+
+    await message.answer(
+        f"🗑 Блюдо с ID {entry_id} удалено.\n\n"
+        f"Нажми «📊 Дневник за день», чтобы проверить.",
+        reply_markup=profile_menu
+    )
+
+
+# ВСЕГДА ВОЗВРАЩАТЬСЯ ДОМОЙ
+@router.message(StateFilter("*"), F.text == "🏠 Главное меню")
+async def back_to_main(message: Message, state: FSMContext):
+    await state.clear()
+
+    await message.answer(
+        "🏠 Вы вернулись в главное меню",
+        reply_markup=main_menu
     )

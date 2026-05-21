@@ -9,6 +9,9 @@ goal_keyboard = ReplyKeyboardMarkup(
         [
             KeyboardButton(text="💪 Набор"),
             KeyboardButton(text="🔥 Похудение")
+        ],
+        [
+            KeyboardButton(text="🏠 Главное меню")
         ]
     ],
     resize_keyboard=True
@@ -20,6 +23,9 @@ gender_keyboard = ReplyKeyboardMarkup(
         [
             KeyboardButton(text="👨 Мужчина"),
             KeyboardButton(text="👩 Женщина")
+        ],
+        [
+            KeyboardButton(text="🏠 Главное меню")
         ]
     ],
     resize_keyboard=True
@@ -36,35 +42,22 @@ main_menu = ReplyKeyboardMarkup(
 )
 
 
-goal_keyboard = ReplyKeyboardMarkup(
-    keyboard=[
-        [
-            KeyboardButton(text="🔥 Похудение"),
-            KeyboardButton(text="💪 Набор")
-        ]
-    ],
-    resize_keyboard=True,
-    one_time_keyboard=True
-)
-
-gender_keyboard = ReplyKeyboardMarkup(
-    keyboard=[
-        [
-            KeyboardButton(text="👨 Мужчина"),
-            KeyboardButton(text="👩 Женщина")
-        ]
-    ],
-    resize_keyboard=True,
-    one_time_keyboard=True
-)
-
-
-# МЕНЮ МОЙ ПРОФИЛЬ
+# МЕНЮ
 profile_menu = ReplyKeyboardMarkup(
     keyboard=[
         [KeyboardButton(text="🍱 Записать блюдо")],
         [KeyboardButton(text="📊 Дневник за день")],
         [KeyboardButton(text="🏠 Главное меню")]
+    ],
+    resize_keyboard=True
+)
+
+# ВСЕГДА ВОЗВРАЩАТЬСЯ В ГЛАВНОЕ МЕНЮ
+cancel_keyboard = ReplyKeyboardMarkup(
+    keyboard=[
+        [
+            KeyboardButton(text="🏠 Главное меню")
+        ]
     ],
     resize_keyboard=True
 )
