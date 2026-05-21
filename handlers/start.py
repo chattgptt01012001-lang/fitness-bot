@@ -105,7 +105,8 @@ async def cmd_start(message: Message, state: FSMContext):
 async def kbju_start(message: Message, state: FSMContext):
 
     await message.answer(
-        "Сначала выбери цель:",
+    "Сначала выбири цель:",
+    reply_markup=goal_keyboard
     )
 
     await state.set_state(UserForm.goal)
