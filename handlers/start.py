@@ -502,7 +502,7 @@ async def back_to_main_menu(message: Message):
     )
 
 # ПОЛУЧИТЬ МЕНЮ
-@router.message(lambda message: "Получить меню" in message.text)
+@router.message(lambda message: message.text == "🍽 Получить меню")
 async def get_menu(message: Message, state: FSMContext):
 
     user = get_user(message.from_user.id)
@@ -577,7 +577,7 @@ async def get_forbidden_foods(message: Message, state: FSMContext):
 
 
 # ЗАПИСАТЬ БЛЮДО
-@router.message(lambda message: "Записать блюдо" in message.text)
+@router.message(lambda message: message.text == "🍱 Записать блюдо")
 async def start_food_entry(message: Message, state: FSMContext):
 
     await message.answer(
@@ -639,7 +639,7 @@ async def save_food_entry(message: Message, state: FSMContext):
 
 
 # ДНЕВНИК ЗА ДЕНЬ
-@router.message(lambda message: "Дневник за день" in message.text)
+@router.message(lambda message: message.text == "📊 Дневник за день")
 async def daily_food_diary(message: Message):
 
     user = get_user(message.from_user.id)
