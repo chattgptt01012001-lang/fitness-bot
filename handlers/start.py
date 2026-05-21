@@ -124,7 +124,8 @@ async def get_goal(message: Message, state: FSMContext):
     await state.update_data(goal=goal)
 
     await message.answer(
-        "Теперь выбери пол:",
+    "Теперь выбери пол:",
+    reply_markup=gender_keyboard
     )
 
     await state.set_state(UserForm.gender)
