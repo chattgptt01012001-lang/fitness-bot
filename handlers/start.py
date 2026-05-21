@@ -604,6 +604,7 @@ async def save_food_entry(message: Message, state: FSMContext):
         carbs = int(food["carbs"])
 
     except Exception as error:
+        await message.answer(f"Ошибка: {error}")
         print(error)
 
         await message.answer(
