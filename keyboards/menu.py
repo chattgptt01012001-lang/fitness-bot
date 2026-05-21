@@ -10,23 +10,23 @@ goal_keyboard = ReplyKeyboardMarkup(
             KeyboardButton(text="💪 Набор"),
             KeyboardButton(text="🔥 Похудение")
         ],
+    ],
+    resize_keyboard=True
+)
+
+
+
+# КНОПКИ ПОЛА
+gender_keyboard = ReplyKeyboardMarkup(
+    keyboard=[
         [
-            KeyboardButton(text="🏠 Главное меню")
+            KeyboardButton(text="👨 Мужчина"),
+            KeyboardButton(text="👩 Женщина")
         ]
     ],
     resize_keyboard=True
 )
 
-# КНОПКИ ПОЛА
-goal_keyboard = ReplyKeyboardMarkup(
-    keyboard=[
-        [
-            KeyboardButton(text="🔥 Похудение"),
-            KeyboardButton(text="💪 Набор")
-        ]
-    ],
-    resize_keyboard=True
-)
 
 # ГЛАВНОЕ МЕНЮ
 main_menu = ReplyKeyboardMarkup(
