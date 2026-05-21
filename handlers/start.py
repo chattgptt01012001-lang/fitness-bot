@@ -6,6 +6,7 @@ from aiogram.types import (
     Message,
     ReplyKeyboardRemove
 )
+
 from aiogram.fsm.context import FSMContext
 
 from keyboards.menu import (
@@ -144,6 +145,7 @@ async def get_gender(message: Message, state: FSMContext):
 
     await message.answer(
     "Сколько тебе лет?",
+    reply_markup=ReplyKeyboardRemove()
     )
 
     await state.set_state(UserForm.age)
@@ -163,6 +165,7 @@ async def get_age(message: Message, state: FSMContext):
 
     await message.answer(
         "Укажи рост в сантиметрах, например: 175",
+        reply_markup=ReplyKeyboardRemove()
     )   
 
     await state.set_state(UserForm.height)
@@ -182,6 +185,7 @@ async def get_height(message: Message, state: FSMContext):
 
     await message.answer(
         "Укажи текущий вес в килограммах, например: 110",
+        reply_markup=ReplyKeyboardRemove()
     )
 
     await state.set_state(UserForm.weight)
@@ -200,6 +204,7 @@ async def get_weight(message: Message, state: FSMContext):
 
     await message.answer(
         "Укажи желаемый вес в килограммах, например: 80",
+        reply_markup=ReplyKeyboardRemove()
     )
 
     await state.set_state(UserForm.target_weight)
@@ -218,6 +223,7 @@ async def get_target_weight(message: Message, state: FSMContext):
 
     await message.answer(
         "За сколько месяцев хочешь достичь цели? Например: 3",
+        reply_markup=ReplyKeyboardRemove()
     )
 
     await state.set_state(UserForm.target_months)
@@ -241,6 +247,7 @@ async def get_target_months(message: Message, state: FSMContext):
 
     await message.answer(
         "Сколько тренировок в неделю? Например: 3",
+        reply_markup=ReplyKeyboardRemove()
     )
 
     await state.set_state(UserForm.workouts)
@@ -262,6 +269,7 @@ async def get_workouts(message: Message, state: FSMContext):
 
     await message.answer(
         "Сколько шагов в день в среднем? Например: 8000",
+        reply_markup=ReplyKeyboardRemove()
     )
 
     await state.set_state(UserForm.steps)
